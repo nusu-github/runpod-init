@@ -43,23 +43,23 @@
 
 ### Step 3: Container Start Command を設定
 
-RunPod の Pod Template にある **Container Start Command**（Docker Command）に、以下のいずれか 1 行を設定します。`<user>/<repo>` はご自身の GitHub リポジトリに置き換えてください（失敗時も必ず `/start.sh` へフォールバックして SSH が立ち上がる設計です）。
+RunPod の Pod Template にある **Container Start Command**（Docker Command）に、以下のいずれか 1 行を設定します（Fork した場合は `nusu-github/runpod-init` をご自身のリポジトリに置き換えてください。失敗時も必ず `/start.sh` へフォールバックして SSH が立ち上がる設計です）。
 
 - **最短ワンライナー（Public リポジトリ・`--async` 高速起動）**
   先に環境変数・SSH 設定だけ数秒で通して `/start.sh` を起動し、ツール導入はバックグラウンド（`/workspace/.runpod-env/setup.log`）で進めます：
   ```bash
-  bash -c 'git clone --depth 1 https://github.com/<user>/<repo>.git /tmp/rp-setup && exec bash /tmp/rp-setup/init.sh --async /start.sh; exec /start.sh'
+  bash -c 'git clone --depth 1 https://github.com/nusu-github/runpod-init.git /tmp/rp-setup && exec bash /tmp/rp-setup/init.sh --async /start.sh; exec /start.sh'
   ```
   ※ すべてのツールが入りきってから起動したい場合は `--async` を外してください。
 
 - **`bootstrap.sh` 経由（`git` 未導入の素の Ubuntu イメージにも対応）**
   ```bash
-  bash -c 'curl -fsSL https://raw.githubusercontent.com/<user>/<repo>/main/bootstrap.sh -o /tmp/rp_boot.sh && exec bash /tmp/rp_boot.sh --repo https://github.com/<user>/<repo>.git --async /start.sh; exec /start.sh'
+  bash -c 'curl -fsSL https://raw.githubusercontent.com/nusu-github/runpod-init/main/bootstrap.sh -o /tmp/rp_boot.sh && exec bash /tmp/rp_boot.sh --repo https://github.com/nusu-github/runpod-init.git --async /start.sh; exec /start.sh'
   ```
 
 - **Private フォークで利用する場合**
   ```bash
-  bash -c 'curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" https://raw.githubusercontent.com/<user>/<repo>/main/bootstrap.sh -o /tmp/rp_boot.sh && exec bash /tmp/rp_boot.sh --repo https://github.com/<user>/<repo>.git --async /start.sh; exec /start.sh'
+  bash -c 'curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" https://raw.githubusercontent.com/nusu-github/runpod-init/main/bootstrap.sh -o /tmp/rp_boot.sh && exec bash /tmp/rp_boot.sh --repo https://github.com/nusu-github/runpod-init.git --async /start.sh; exec /start.sh'
   ```
 
 ---
