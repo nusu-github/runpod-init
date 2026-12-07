@@ -142,3 +142,4 @@ fi
 _check_cmd npm
 _check_cmd claude
 _check_cmd codex
+_check_cmd agy "agy (Antigravity CLI)"

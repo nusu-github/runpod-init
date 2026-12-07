@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AI Agent CLIs module (40-agents): Node.js 22+ LTS, OpenAI Codex CLI, Claude Code.
+# AI Agent CLIs module (40-agents): Node.js 22+ LTS, OpenAI Codex CLI, Claude Code, Antigravity CLI (agy).
 set -euo pipefail
 
 _MOD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,6 +22,7 @@ if [ "${RUNPOD_PERSIST_AGENT_CONFIG:-1}" = "1" ]; then
     if [[ "$RUNPOD_PERSIST_DIR" == /workspace* ]] || [ "${RUNPOD_FORCE_PERSIST_AGENT_CONFIG:-0}" = "1" ]; then
         link_persist_dotdir "${TARGET_HOME}/.claude" ".claude"
         link_persist_dotdir "${TARGET_HOME}/.codex" ".codex"
+        link_persist_dotdir "${TARGET_HOME}/.gemini" ".gemini"
     fi
 fi
 
@@ -123,6 +124,16 @@ if [ "${RUNPOD_INSTALL_CLAUDE:-1}" = "1" ]; then
         curl -fsSL https://claude.ai/install.sh | bash
     fi
     prepend_path "${TARGET_HOME}/.local/bin"
+fi
+
+if [ "${RUNPOD_INSTALL_ANTIGRAVITY:-1}" = "1" ]; then
+    if [ "${RUNPOD_SETUP_UPGRADE:-0}" = "1" ] && [ -f "${RUNPOD_PERSIST_DIR}/bin/agy" ]; then
+        rm -f "${RUNPOD_PERSIST_DIR}/bin/agy"
+    fi
+    if ! command -v agy >/dev/null 2>&1; then
+        log_info "[40-agents] Installing Antigravity CLI (agy) to ${RUNPOD_PERSIST_DIR}/bin..."
+        curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir "${RUNPOD_PERSIST_DIR}/bin"
+    fi
 fi
 
 log_info "[40-agents] Done."

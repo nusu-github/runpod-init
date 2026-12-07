@@ -1,6 +1,6 @@
 # RunPod AI開発環境ワンライナーセットアップ
 
-このリポジトリを Fork / Clone して好みにカスタマイズし、RunPod の **Container Start Command に 1 行貼るだけ** で、Pod 起動直後から **Git / GitHub CLI・CUDA PyTorch・`uv`・LLM ツール・AI コーディングエージェント（Claude Code / Codex）** がすべて使える状態で立ち上がります。
+このリポジトリを Fork / Clone して好みにカスタマイズし、RunPod の **Container Start Command に 1 行貼るだけ** で、Pod 起動直後から **Git / GitHub CLI・CUDA PyTorch・`uv`・LLM ツール・AI コーディングエージェント（Claude Code / Codex / Antigravity CLI `agy`）** がすべて使える状態で立ち上がります。
 
 - **維持費 $0（Network Volume 不要）**: Pod 起動時に GitHub から取得してセットアップするため、Pod を落としている間のストレージ課金（$0.07/GB/月）やデータセンター固定の制約がありません。
 - **即ログイン・即プッシュ**: `GH_TOKEN` と `GIT_CONFIG_*` により、`gh auth login` や `git config` を 1 回も叩かずに `git commit` / `git push` / `gh` が通ります。
@@ -78,6 +78,7 @@ Pod Template の Environment Variables を変えるだけで挙動を調整で�
 | `RUNPOD_INSTALL_WANDB` | `1` | `0` にすると `wandb` CLI をスキップ |
 | `RUNPOD_INSTALL_CLAUDE` | `1` | `0` にすると Claude Code をスキップ |
 | `RUNPOD_INSTALL_CODEX` | `1` | `0` にすると OpenAI Codex CLI をスキップ |
+| `RUNPOD_INSTALL_ANTIGRAVITY` | `1` | `0` にすると Antigravity CLI (`agy`) をスキップ |
 | `RUNPOD_PIP_BREAK_SYSTEM_PACKAGES` | `1` | Ubuntu 24.04 の PEP 668 対策（`0` で無効） |
 
 ### 2. Fork したリポジトリを編集して自分仕様にする
@@ -90,7 +91,7 @@ Pod Template の Environment Variables を変えるだけで挙動を調整で�
 
 ## Network Volume（任意オプション）
 
-普段は Network Volume なし（維持費 $0）で運用できますが、巨大なモデルキャッシュや Claude/Codex の対話ログイン状態（`~/.claude`, `~/.codex`）を Pod 削除後も残したい場合は、Network Volume を `/workspace` にマウントしてください。**同じスクリプトのまま**、自動的に `/workspace/.runpod-env` へキャッシュ・ツール・設定が永続化されます。
+普段は Network Volume なし（維持費 $0）で運用できますが、巨大なモデルキャッシュや Claude/Codex/Antigravity の対話ログイン状態（`~/.claude`, `~/.codex`, `~/.gemini`）を Pod 削除後も残したい場合は、Network Volume を `/workspace` にマウントしてください。**同じスクリプトのまま**、自動的に `/workspace/.runpod-env` へキャッシュ・ツール・設定が永続化されます。
 
 ---
 
@@ -110,7 +111,7 @@ Pod Template の Environment Variables を変えるだけで挙動を調整で�
 │   ├── 10-base.sh          # git, gh, tmux, ripgrep, fd, jq, htop など基本 CLI
 │   ├── 20-ml.sh            # uv 導入、PEP 668 対応、システム PyTorch 継承 mkvenv
 │   ├── 30-llm.sh           # hf CLI, wandb, (任意) 分離 venv の vLLM
-│   └── 40-agents.sh        # Node.js 22+ LTS, OpenAI Codex CLI, Claude Code, 設定永続化
+│   └── 40-agents.sh        # Node.js 22+ LTS, Codex, Claude Code, Antigravity CLI (`agy`), 設定永続化
 └── scripts/
     └── install_vllm.sh     # vLLM を独立 venv へ導入するスタンドアロンスクリプト
 ```
